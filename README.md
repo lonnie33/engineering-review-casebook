@@ -27,7 +27,7 @@ npm run demo
 | --- | --- | --- |
 | [Pagination](cases/pagination/REVIEW.md) | Valid falsy cursors truncate results; repeated cursors can loop indefinitely | Explicit sentinels, cycle detection, resource budgets, cancellation |
 | [Money totals](cases/money/REVIEW.md) | Floating-point conversion loses precision before output formatting | Decimal-string parsing, integer minor units, currency-separated totals |
-| [Concurrency](cases/concurrency/REVIEW.md) | Promise.all fan-out ignores the requested limit | Bounded workers, stable result order, explicit failure policy |
+| [Concurrency](cases/concurrency/REVIEW.md) | Promise.all fan-out ignores the requested limit | Bounded workers, stable result order, caller cancellation, explicit failure policy |
 
 ## Review workflow
 
@@ -56,8 +56,11 @@ const totals = sumMoney([
 ```
 
 `collectPages(fetchPage, { maxPages, maxItems, signal })` accepts pages containing
-`items` and an optional `nextCursor`. `mapConcurrent(items, concurrency, worker)`
-preserves input order and waits for active workers to settle after a failure.
+`items` and an optional `nextCursor`.
+`mapConcurrent(items, concurrency, worker, { signal })` preserves input order and
+waits for active workers to settle after a failure or cancellation. Workers receive
+`(item, index, signal)` and can pass that signal to cancellable operations. The
+first observed failure or cancellation reason is preserved.
 Each review document describes the limits of its reference implementation.
 
 These are focused examples with explicit contracts, not general-purpose finance,
