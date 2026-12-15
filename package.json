@@ -1,0 +1,14 @@
+{
+  "name": "engineering-review-casebook",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Executable code review cases with requirements, findings, fixes, and regression tests",
+  "exports": "./src/index.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node examples/demo.js"
+  },
+  "license": "MIT"
+}
