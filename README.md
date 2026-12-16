@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/lonnie33/engineering-review-casebook/actions/workflows/tests.yml/badge.svg)](https://github.com/lonnie33/engineering-review-casebook/actions/workflows/tests.yml)
 
-Three executable code review cases that connect a requirement to a defect, a
+Four executable code review cases that connect a requirement to a defect, a
 correction, and regression evidence. The emphasis is on reasoning about behavior,
 not collecting style preferences.
 
@@ -28,6 +28,7 @@ npm run demo
 | [Pagination](cases/pagination/REVIEW.md) | Valid falsy cursors truncate results; repeated cursors can loop indefinitely | Explicit sentinels, cycle detection, resource budgets, cancellation |
 | [Money totals](cases/money/REVIEW.md) | Floating-point conversion loses precision before output formatting | Decimal-string parsing, integer minor units, currency-separated totals |
 | [Concurrency](cases/concurrency/REVIEW.md) | Promise.all fan-out ignores the requested limit | Bounded workers, stable result order, caller cancellation, explicit failure policy |
+| [Deduplication](cases/deduplication/REVIEW.md) | Caching settled promises prevents retries and returns stale results | Share only active work, evict on either outcome, preserve promise identity |
 
 ## Review workflow
 
@@ -65,6 +66,9 @@ waits for active workers to settle after a failure or cancellation. Workers rece
 `(item, index, signal)` and can pass that signal to cancellable operations. The
 first observed failure or cancellation reason is preserved.
 Each review document describes the limits of its reference implementation.
+
+`createSingleFlight(worker)` returns a function that shares active calls with the
+same exact key. Settled calls are evicted so later requests perform fresh work.
 
 These are focused examples with explicit contracts, not general-purpose finance,
 pagination, or task-queue libraries. MIT licensed; see [LICENSE](LICENSE).
