@@ -1,4 +1,4 @@
-export async function collectPages(fetchPage, {
+export async function* iteratePages(fetchPage, {
   maxPages = 100,
   maxItems = 10000,
   signal
@@ -11,7 +11,7 @@ export async function collectPages(fetchPage, {
     throw new RangeError("maxItems must be a non-negative safe integer");
   }
 
-  const items = [];
+  let totalItems = 0;
   const visited = new Set();
   let cursor;
   for (let count = 0; count < maxPages; count++) {
@@ -19,19 +19,27 @@ export async function collectPages(fetchPage, {
     const page = await fetchPage({ cursor, signal });
     signal?.throwIfAborted();
     if (!page || !Array.isArray(page.items)) throw new TypeError("A page must contain an items array");
-    if (page.items.length > maxItems - items.length) {
+    if (page.items.length > maxItems - totalItems) {
       throw new RangeError("Pagination exceeded maxItems");
     }
-    for (const item of page.items) items.push(item);
-
     const next = page.nextCursor;
-    if (next == null) return items;
-    if (typeof next !== "string" && !(typeof next === "number" && Number.isFinite(next))) {
+    if (next != null && typeof next !== "string" && !(typeof next === "number" && Number.isFinite(next))) {
       throw new TypeError("A cursor must be a string, a finite number, or null");
     }
-    if (visited.has(next)) throw new Error("Pagination returned a repeated cursor");
-    visited.add(next);
+    if (next != null && visited.has(next)) throw new Error("Pagination returned a repeated cursor");
+    if (next != null) visited.add(next);
+    totalItems += page.items.length;
+    yield Array.from(page.items);
+    if (next == null) return;
     cursor = next;
   }
   throw new RangeError("Pagination exceeded maxPages");
+}
+
+export async function collectPages(fetchPage, options) {
+  const items = [];
+  for await (const batch of iteratePages(fetchPage, options)) {
+    for (const item of batch) items.push(item);
+  }
+  return items;
 }

@@ -27,6 +27,15 @@ limits apply after a page is decoded; they are not a network response-size limit
 Cursor comparison uses exact JavaScript values, so `0` and `"0"` are distinct.
 Items are not deduplicated because no identity rule was specified.
 
+`iteratePages` exposes the same validation as an async generator of item arrays.
+It fetches only when the consumer requests another batch, so breaking a
+`for await` loop prevents later requests and avoids collecting all items in
+memory. Each yielded array is a shallow copy; item objects retain their identity.
+`collectPages` collects these batches for callers that need one result array.
+Budgets count every fetched item, including batches the consumer has processed.
+Already yielded batches cannot be rolled back if a later page fails. Validation
+starts on the first iterator request, as with other async generators.
+
 Run the regression tests:
 
 ```sh

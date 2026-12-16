@@ -57,6 +57,9 @@ const totals = sumMoney([
 
 `collectPages(fetchPage, { maxPages, maxItems, signal })` accepts pages containing
 `items` and an optional `nextCursor`.
+`iteratePages(fetchPage, options)` yields one item array per page with the same
+budgets and validation. Use `for await` and break early to avoid fetching or
+retaining pages you do not need.
 `mapConcurrent(items, concurrency, worker, { signal })` preserves input order and
 waits for active workers to settle after a failure or cancellation. Workers receive
 `(item, index, signal)` and can pass that signal to cancellable operations. The
